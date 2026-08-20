@@ -74,38 +74,19 @@ func (r *Router) Dispatch(topic, event string, now time.Time, deliver func(Subsc
 		}
 	}
 	sort.Slice(subscribers, func(i, j int) bool { return subscribers[i].ID < subscribers[j].ID })
-	for index, sub := range subscribers {
-		if index == 0 {
-			if err := r.recordDelivery(sub, topic, event, now, deliver); err != nil {
-				return err
-			}
-			continue
-		}
-		if err := r.dispatchLocked(sub, topic, event, now, deliver); err != nil {
+	for _, sub := range subscribers {
+		if err := deliver(sub); err != nil {
 			return err
 		}
+		sequence := r.next
+		r.next++
+		r.deliveries = append(r.deliveries, Delivery{
+			SubscriberID: sub.ID,
+			Topic:        topic,
+			Sequence:     sequence,
+			DispatchedAt: now.UTC(),
+		})
 	}
-	return nil
-}
-
-func (r *Router) dispatchLocked(sub Subscriber, topic, event string, now time.Time, deliver func(Subscriber) error) error {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-	return r.recordDelivery(sub, topic, event, now, deliver)
-}
-
-func (r *Router) recordDelivery(sub Subscriber, topic, event string, now time.Time, deliver func(Subscriber) error) error {
-	if err := deliver(sub); err != nil {
-		return err
-	}
-	sequence := r.next
-	r.next++
-	r.deliveries = append(r.deliveries, Delivery{
-		SubscriberID: sub.ID,
-		Topic:        topic,
-		Sequence:     sequence,
-		DispatchedAt: now.UTC(),
-	})
 	return nil
 }
 

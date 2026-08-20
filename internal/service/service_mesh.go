@@ -80,11 +80,6 @@ func (s *Service) NotifySubscribers(topic string) []notify.Subscriber {
 	return s.notifyRouter.Subscribers(topic)
 }
 
-// NotifyTopicCount returns the number of subscribers registered for the topic.
-func (s *Service) NotifyTopicCount(topic string) int {
-	return len(s.notifyRouter.Subscribers(topic))
-}
-
 func (s *Service) NotifyDispatch(topic, event string, failSubscriberID string) error {
 	return s.notifyRouter.Dispatch(topic, event, s.clock.Now(), func(sub notify.Subscriber) error {
 		if failSubscriberID != "" && sub.ID == failSubscriberID {
