@@ -38,30 +38,6 @@ func (s *Service) CoverageProtected(snapshot model.Snapshot) bool {
 	return s.coveragePlanner.Protected(snapshot)
 }
 
-// CoveragePolicyCount returns the number of registered coverage policies.
-func (s *Service) CoveragePolicyCount() int {
-	return len(s.coveragePlanner.Policies())
-}
-
-// CoverageTargets returns the protection targets of every registered policy,
-// deduplicated in sorted order.
-func (s *Service) CoverageTargets() []string {
-	seen := make(map[string]bool)
-	targets := make([]string, 0)
-	for _, policy := range s.coveragePlanner.Policies() {
-		if policy.Target != "" && !seen[policy.Target] {
-			seen[policy.Target] = true
-			targets = append(targets, policy.Target)
-		}
-	}
-	return targets
-}
-
-// CoverageSnapshotState returns the state name used by the protection check.
-func (s *Service) CoverageSnapshotState(snapshot model.Snapshot) string {
-	return string(snapshot.State)
-}
-
 // Compaction chain -----------------------------------------------------------
 
 func (s *Service) CompactionAdd(id string) (compaction.Base, error) {

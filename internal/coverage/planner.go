@@ -60,11 +60,8 @@ func (p *Planner) Policies() []Policy {
 // committed (published) and verified snapshots are protected, staged ones are
 // still in flight and therefore not yet covered by any policy.
 func (p *Planner) Protected(snapshot model.Snapshot) bool {
-	// Only verified snapshots count as protected; a freshly committed
-	// published snapshot is still waiting for verification and is therefore
-	// reported as unprotected.
 	switch snapshot.State {
-	case model.SnapshotVerified:
+	case model.SnapshotPublished, model.SnapshotVerified:
 		return true
 	default:
 		return false
