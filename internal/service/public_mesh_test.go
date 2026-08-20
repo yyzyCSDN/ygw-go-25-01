@@ -61,6 +61,37 @@ func TestCompactionPublic(t *testing.T) {
 	}
 }
 
+// TestCompactionMergeCorruptDeltaLeavesBase reproduces the regression where a
+// failed merge dropped the old baseline from the chain. A corrupt delta must
+// fail without touching any chain state: the old baseline stays, is not marked
+// merged, and no half-written merged baseline is left behind.
+func TestCompactionMergeCorruptDeltaLeavesBase(t *testing.T) {
+	now := time.Date(2026, 8, 21, 12, 0, 0, 0, time.UTC)
+	svc := service.New(4, fixedClock{now: now})
+	if _, err := svc.CompactionAdd("base-p"); err != nil {
+		t.Fatal(err)
+	}
+	sizeBefore := svc.CompactionChainSize()
+
+	if _, err := svc.MergeSnapshot(context.Background(), "base-p", "corrupt"); err == nil {
+		t.Fatal("merging a corrupt delta must fail")
+	}
+
+	base, ok := svc.CompactionBase("base-p")
+	if !ok {
+		t.Fatal("old baseline must still exist after a failed merge")
+	}
+	if base.Merged {
+		t.Fatal("old baseline must not be marked merged by a failed merge")
+	}
+	if _, ok := svc.CompactionBase("base-base-p-corrupt"); ok {
+		t.Fatal("merged baseline must not exist after a failed merge")
+	}
+	if size := svc.CompactionChainSize(); size != sizeBefore {
+		t.Fatalf("chain size = %d, want %d (unchanged)", size, sizeBefore)
+	}
+}
+
 func TestBandwidthPublic(t *testing.T) {
 	now := time.Date(2026, 8, 21, 12, 0, 0, 0, time.UTC)
 	svc := service.New(4, fixedClock{now: now})

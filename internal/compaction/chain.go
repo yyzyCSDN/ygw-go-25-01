@@ -64,9 +64,8 @@ func (c *Chain) Merge(ctx context.Context, baseID, deltaID string, now time.Time
 	if !exists {
 		return Base{}, ErrEmptyChain
 	}
-	// Remove the old baseline first so the chain can be replaced in place;
-	// the delta is validated afterwards.
-	delete(c.bases, baseID)
+	// Validate before persisting: a failed merge must leave the chain
+	// untouched so the old baseline stays in place.
 	if !validDelta(deltaID) {
 		return Base{}, ErrInvalidDelta
 	}
