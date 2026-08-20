@@ -66,23 +66,6 @@ func (s *Service) BandwidthHistory() []bandwidth.Tick {
 	return s.bandwidthLimiter.History()
 }
 
-// BandwidthPeakTick returns the largest admitted tick in the current history,
-// or zero when no tick has been recorded.
-func (s *Service) BandwidthPeakTick() int64 {
-	var peak int64
-	for _, tick := range s.bandwidthLimiter.History() {
-		if tick.Allowed && tick.Bytes > peak {
-			peak = tick.Bytes
-		}
-	}
-	return peak
-}
-
-// BandwidthWindowUsed returns the budget consumed in the current window.
-func (s *Service) BandwidthWindowUsed() int64 {
-	return s.bandwidthLimiter.Used()
-}
-
 func (s *Service) BandwidthUsed() int64 {
 	return s.bandwidthLimiter.Used()
 }

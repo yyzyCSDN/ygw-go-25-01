@@ -43,11 +43,11 @@ func (l *Limiter) Allow(bytes int64, now time.Time) error {
 		l.used = 0
 		l.windowAt = now.UTC()
 	}
-	l.used += bytes
-	if l.used > l.burst {
+	if l.used+bytes > l.burst {
 		l.record(now, bytes, false)
 		return ErrBudgetExceeded
 	}
+	l.used += bytes
 	l.record(now, bytes, true)
 	return nil
 }
