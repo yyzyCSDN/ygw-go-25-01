@@ -24,12 +24,6 @@ func (s *Service) DedupeFingerprints() []string {
 	return s.dedupeIndex.Fingerprints()
 }
 
-// DedupeRecordTotal returns the number of distinct fingerprints currently
-// tracked by the dedupe index.
-func (s *Service) DedupeRecordTotal() int {
-	return len(s.dedupeIndex.Fingerprints())
-}
-
 // Coverage planner -----------------------------------------------------------
 
 func (s *Service) CoverageRegister(policy coverage.Policy) bool {

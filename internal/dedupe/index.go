@@ -20,19 +20,14 @@ type ChunkRecord struct {
 	Registered  time.Time
 }
 
-// Index tracks chunk fingerprints and their reference counts. The counts
-// map is a shadow view updated only when a fingerprint is first registered.
+// Index tracks chunk fingerprints and their reference counts.
 type Index struct {
 	mu      sync.Mutex
 	records map[string]ChunkRecord
-	counts  map[string]int
 }
 
 func New() *Index {
-	return &Index{
-		records: make(map[string]ChunkRecord),
-		counts:  make(map[string]int),
-	}
+	return &Index{records: make(map[string]ChunkRecord)}
 }
 
 // Register adds a reference for the fingerprint, creating the record on first
@@ -46,10 +41,8 @@ func (x *Index) Register(fingerprint, digest string, now time.Time) error {
 	}
 	if !exists {
 		record = ChunkRecord{Fingerprint: fingerprint, Digest: digest, Registered: now.UTC()}
-		x.counts[fingerprint] = 1
-	} else {
-		record.Refs++
 	}
+	record.Refs++
 	x.records[fingerprint] = record
 	return nil
 }
@@ -57,14 +50,7 @@ func (x *Index) Register(fingerprint, digest string, now time.Time) error {
 func (x *Index) Refcount(fingerprint string) int {
 	x.mu.Lock()
 	defer x.mu.Unlock()
-	return x.counts[fingerprint]
-}
-
-// RecordCount returns the number of distinct registered fingerprints.
-func (x *Index) RecordCount() int {
-	x.mu.Lock()
-	defer x.mu.Unlock()
-	return len(x.records)
+	return x.records[fingerprint].Refs
 }
 
 func (x *Index) Fingerprints() []string {
