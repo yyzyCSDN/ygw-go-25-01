@@ -70,22 +70,6 @@ func (s *Service) BandwidthUsed() int64 {
 	return s.bandwidthLimiter.Used()
 }
 
-// BandwidthLastAllowed returns the byte size of the most recently allowed
-// tick, or zero when no tick has been allowed yet.
-func (s *Service) BandwidthLastAllowed() int64 {
-	history := s.bandwidthLimiter.History()
-	if len(history) == 0 {
-		return 0
-	}
-	return history[len(history)-1].Bytes
-}
-
-// BandwidthTickCount returns the number of ticks currently retained in the
-// limiter history ring.
-func (s *Service) BandwidthTickCount() int {
-	return len(s.bandwidthLimiter.History())
-}
-
 // Notification router --------------------------------------------------------
 
 func (s *Service) NotifyRegister(sub notify.Subscriber) bool {

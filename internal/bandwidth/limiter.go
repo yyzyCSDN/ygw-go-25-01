@@ -60,12 +60,16 @@ func (l *Limiter) record(now time.Time, bytes int64, allowed bool) {
 	}
 }
 
-// History returns the ring as a live view; callers that retain the
-// returned slice observe later ticks overwriting old slots.
+// History returns an independent chronological copy of the ring.
 func (l *Limiter) History() []Tick {
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	return l.ring[:l.ringLen]
+	result := make([]Tick, 0, l.ringLen)
+	for i := 0; i < l.ringLen; i++ {
+		index := (l.ringPos - l.ringLen + i + ringSize) % ringSize
+		result = append(result, l.ring[index])
+	}
+	return result
 }
 
 func (l *Limiter) Used() int64 {
