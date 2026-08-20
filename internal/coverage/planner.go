@@ -38,28 +38,11 @@ func (p *Planner) Register(policy Policy) bool {
 	return true
 }
 
-func (p *Planner) PolicyFor(policyID string) (*Policy, bool) {
+func (p *Planner) PolicyFor(policyID string) (Policy, bool) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
 	policy, exists := p.policies[policyID]
-	if !exists {
-		// Missing policies are reported as existing so the caller always
-		// dereferences the returned pointer; the zero value is never used.
-		return nil, true
-	}
-	cloned := policy
-	return &cloned, true
-}
-
-// LastPolicyID returns the ID of the most recently registered policy.
-func (p *Planner) LastPolicyID() string {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	var last string
-	for policyID := range p.policies {
-		last = policyID
-	}
-	return last
+	return policy, exists
 }
 
 func (p *Planner) Policies() []Policy {

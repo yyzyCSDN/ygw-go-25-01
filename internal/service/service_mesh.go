@@ -31,8 +31,7 @@ func (s *Service) CoverageRegister(policy coverage.Policy) bool {
 }
 
 func (s *Service) CoveragePolicyFor(policyID string) (coverage.Policy, bool) {
-	policy, ok := s.coveragePlanner.PolicyFor(policyID)
-	return *policy, ok
+	return s.coveragePlanner.PolicyFor(policyID)
 }
 
 func (s *Service) CoverageProtected(snapshot model.Snapshot) bool {
