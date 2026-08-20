@@ -75,9 +75,13 @@ func (r *Router) Dispatch(topic, event string, now time.Time, deliver func(Subsc
 	}
 	sort.Slice(subscribers, func(i, j int) bool { return subscribers[i].ID < subscribers[j].ID })
 	for _, sub := range subscribers {
-		// Subscriber handler failures are treated as already delivered so a
-		// single failing subscriber cannot block the topic fan-out.
-		_ = deliver(sub)
+		if err := deliver(sub); err != nil {
+			// A handler error means the event never reached the subscriber.
+			// Propagate the error and leave this delivery unrecorded so that
+			// downstream consumers cannot mistake a failed dispatch for a
+			// delivered one.
+			return err
+		}
 		sequence := r.next
 		r.next++
 		r.deliveries = append(r.deliveries, Delivery{
