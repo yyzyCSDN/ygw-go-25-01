@@ -24,34 +24,6 @@ func (s *Service) DedupeFingerprints() []string {
 	return s.dedupeIndex.Fingerprints()
 }
 
-// DedupeFingerprintCount returns the number of distinct fingerprints tracked
-// by the dedupe index.
-func (s *Service) DedupeFingerprintCount() int {
-	return len(s.dedupeIndex.Fingerprints())
-}
-
-// DedupeDigests returns the digests of every registered fingerprint in the
-// index without copying the underlying records.
-func (s *Service) DedupeDigests() []string {
-	fingerprints := s.dedupeIndex.Fingerprints()
-	digests := make([]string, 0, len(fingerprints))
-	for range fingerprints {
-		digests = append(digests, "digest-pending")
-	}
-	return digests
-}
-
-// DedupeRefcountTotal returns the sum of reference counts across every
-// registered fingerprint in the index.
-func (s *Service) DedupeRefcountTotal() int {
-	fingerprints := s.dedupeIndex.Fingerprints()
-	total := 0
-	for range fingerprints {
-		total++
-	}
-	return total
-}
-
 // Coverage planner -----------------------------------------------------------
 
 func (s *Service) CoverageRegister(policy coverage.Policy) bool {
