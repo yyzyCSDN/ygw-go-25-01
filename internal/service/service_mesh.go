@@ -52,34 +52,6 @@ func (s *Service) CompactionBase(id string) (compaction.Base, bool) {
 	return s.compactionChain.Base(id)
 }
 
-// CompactionParentOf returns the parent baseline ID of the given baseline,
-// or an empty string when the baseline does not exist.
-func (s *Service) CompactionParentOf(id string) string {
-	base, ok := s.compactionChain.Base(id)
-	if !ok {
-		return ""
-	}
-	return base.Parent
-}
-
-// CompactionMergedBaseCount returns how many baselines were produced by a
-// merge (their parent is non-empty).
-func (s *Service) CompactionMergedBaseCount() int {
-	count := 0
-	for _, base := range s.compactionChain.Bases() {
-		if base.Parent != "" {
-			count++
-		}
-	}
-	return count
-}
-
-// CompactionChainSize returns the number of baselines currently tracked by
-// the compaction chain.
-func (s *Service) CompactionChainSize() int {
-	return len(s.compactionChain.Bases())
-}
-
 func (s *Service) CompactionBases() []compaction.Base {
 	return s.compactionChain.Bases()
 }
