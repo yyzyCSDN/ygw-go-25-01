@@ -92,19 +92,3 @@ func (s *Service) NotifyDispatch(topic, event string, failSubscriberID string) e
 func (s *Service) NotifyDeliveries() []notify.Delivery {
 	return s.notifyRouter.Deliveries()
 }
-
-// NotifySubscriberIDs returns the subscriber IDs registered on the topic.
-func (s *Service) NotifySubscriberIDs(topic string) []string {
-	subscribers := s.notifyRouter.Subscribers(topic)
-	ids := make([]string, 0, len(subscribers))
-	for _, sub := range subscribers {
-		ids = append(ids, sub.ID)
-	}
-	return ids
-}
-
-// NotifyDeliveredCount returns the number of delivery records retained by the
-// router.
-func (s *Service) NotifyDeliveredCount() int {
-	return len(s.notifyRouter.Deliveries())
-}
