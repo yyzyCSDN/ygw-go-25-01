@@ -56,28 +56,6 @@ func (s *Service) CompactionBases() []compaction.Base {
 	return s.compactionChain.Bases()
 }
 
-// CompactionMergedCount returns how many baselines in the chain have been
-// merged into a newer baseline.
-func (s *Service) CompactionMergedCount() int {
-	count := 0
-	for _, base := range s.compactionChain.Bases() {
-		if base.Merged {
-			count++
-		}
-	}
-	return count
-}
-
-// CompactionGeneration returns the generation of a baseline, or zero when the
-// baseline does not exist.
-func (s *Service) CompactionGeneration(id string) uint64 {
-	base, ok := s.compactionChain.Base(id)
-	if !ok {
-		return 0
-	}
-	return base.Generation
-}
-
 // Bandwidth limiter ----------------------------------------------------------
 
 func (s *Service) AllowTransfer(bytes int64) error {

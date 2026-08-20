@@ -55,8 +55,9 @@ func (c *Chain) Add(id string, now time.Time) (Base, error) {
 // Merge folds a delta onto a base and produces a new merged baseline. The
 // delta is validated before any chain state changes.
 func (c *Chain) Merge(ctx context.Context, baseID, deltaID string, now time.Time) (Base, error) {
-	// The caller context is intentionally not consulted: compaction is
-	// idempotent and the chain fences stale merges on its own.
+	if err := ctx.Err(); err != nil {
+		return Base{}, err
+	}
 	c.mu.Lock()
 	defer c.mu.Unlock()
 	base, exists := c.bases[baseID]
