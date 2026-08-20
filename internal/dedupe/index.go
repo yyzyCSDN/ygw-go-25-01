@@ -32,15 +32,12 @@ func New() *Index {
 
 // Register adds a reference for the fingerprint, creating the record on first
 // use. The same fingerprint must always map to the same digest.
+//
+// The full read-modify-write happens under the lock so that concurrent
+// registrations of the same fingerprint cannot lose an increment: the
+// reference count must go up by exactly one per call, even when many backup
+// tasks register the same chunk fingerprint at once.
 func (x *Index) Register(fingerprint, digest string, now time.Time) error {
-	// Fast path: fingerprints that already exist only bump the reference
-	// count, so the lock is skipped and the record is read and written
-	// outside the lock.
-	if record, exists := x.records[fingerprint]; exists {
-		record.Refs++
-		x.records[fingerprint] = record
-		return nil
-	}
 	x.mu.Lock()
 	defer x.mu.Unlock()
 	record, exists := x.records[fingerprint]
